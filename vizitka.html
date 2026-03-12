@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Дмитрий Гиреев</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #010914;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Card */
+    .card {
+      position: relative;
+      z-index: 10;
+      background: linear-gradient(145deg, rgba(5,15,35,0.88), rgba(10,20,50,0.92));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(100,140,255,0.15);
+      border-radius: 24px;
+      padding: 56px 48px 48px;
+      max-width: 460px;
+      width: 90%;
+      text-align: center;
+      box-shadow:
+        0 0 60px rgba(30,80,200,0.12),
+        0 32px 64px rgba(0,0,0,0.7);
+      animation: cardIn 0.9s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(40px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Glow ring */
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 25px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1, #a855f7, #3b82f6);
+      background-size: 300% 300%;
+      animation: borderGlow 6s linear infinite;
+      z-index: -1;
+      opacity: 0.55;
+    }
+    @keyframes borderGlow {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Avatar */
+    .avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      margin: 0 auto 24px;
+      background: linear-gradient(135deg, #1d4ed8, #6366f1, #a855f7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -1px;
+      box-shadow: 0 0 30px rgba(99,102,241,0.5);
+      animation: pulse 3s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 30px rgba(99,102,241,0.5); }
+      50%       { box-shadow: 0 0 55px rgba(99,102,241,0.85), 0 0 90px rgba(59,130,246,0.3); }
+    }
+
+    /* Name */
+    .name {
+      font-size: clamp(26px, 6vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #93c5fd, #818cf8, #c084fc, #93c5fd);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 4s linear infinite;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+    @keyframes shimmer {
+      from { background-position: 0% center; }
+      to   { background-position: 200% center; }
+    }
+
+    .role {
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(180,200,255,0.5);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .company {
+      font-size: 16px;
+      font-weight: 600;
+      color: rgba(200,220,255,0.8);
+      margin-bottom: 36px;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(100,150,255,0.15), transparent);
+      margin-bottom: 32px;
+    }
+
+    /* Social icons */
+    .socials {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 36px;
+    }
+    .social-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(100,150,255,0.1);
+      color: rgba(180,200,255,0.6);
+      text-decoration: none;
+      transition: all 0.3s cubic-bezier(.22,1,.36,1);
+      position: relative;
+      overflow: hidden;
+    }
+    .social-link::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+      border-radius: inherit;
+    }
+    .social-link:hover {
+      transform: translateY(-6px) scale(1.1);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+    }
+    .social-link:hover::before { opacity: 1; }
+    .social-link.telegram::before  { background: linear-gradient(135deg, #2AABEE, #229ED9); }
+    .social-link.whatsapp::before  { background: linear-gradient(135deg, #25D366, #128C7E); }
+    .social-link.instagram::before { background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+    .social-link.vk::before        { background: linear-gradient(135deg, #4C75A3, #5181B8); }
+    .social-link svg { position: relative; z-index: 1; width: 24px; height: 24px; }
+    .social-link .tooltip {
+      position: absolute;
+      bottom: -36px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10,20,60,0.85);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      border: 1px solid rgba(100,150,255,0.15);
+    }
+    .social-link:hover .tooltip { opacity: 1; bottom: -40px; }
+
+    /* CTA Button */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 16px 32px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+      background: linear-gradient(135deg, #1d4ed8, #6366f1);
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(.22,1,.36,1), box-shadow 0.25s;
+      box-shadow: 0 4px 24px rgba(29,78,216,0.45);
+      letter-spacing: 0.3px;
+    }
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #3b82f6, #818cf8);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .btn:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 12px 40px rgba(59,130,246,0.55); }
+    .btn:hover::after { opacity: 1; }
+    .btn:active { transform: translateY(0) scale(0.98); }
+    .btn span, .btn svg { position: relative; z-index: 1; }
+    .btn .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+      z-index: 2;
+    }
+    @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+
+    .tag {
+      margin-top: 24px;
+      font-size: 12px;
+      color: rgba(100,150,255,0.25);
+      letter-spacing: 0.5px;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 40px 28px 36px; }
+      .socials { gap: 14px; }
+      .social-link { width: 48px; height: 48px; border-radius: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== SAVANNA BACKGROUND SVG ===================== -->
+  <svg xmlns="http://www.w3.org/2000/svg"
+       viewBox="0 0 1400 900"
+       preserveAspectRatio="xMidYMid slice"
+       style="position:fixed;inset:0;width:100%;height:100%;z-index:0;">
+    <defs>
+      <!-- Deep blue night sky -->
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%"   stop-color="#010914"/>
+        <stop offset="45%"  stop-color="#041530"/>
+        <stop offset="72%"  stop-color="#082060"/>
+        <stop offset="88%"  stop-color="#0d2d8a"/>
+        <stop offset="97%"  stop-color="#1a3fa0"/>
+        <stop offset="100%" stop-color="#c47820"/>
+      </linearGradient>
+      <!-- Horizon golden glow -->
+      <radialGradient id="hglow" cx="65%" cy="80%" r="40%">
+        <stop offset="0%"   stop-color="#f59e0b" stop-opacity="0.55"/>
+        <stop offset="50%"  stop-color="#d97706" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
+      </radialGradient>
+      <!-- Moon glow halo -->
+      <radialGradient id="moonHalo" cx="50%" cy="50%" r="50%">
+        <stop offset="0%"   stop-color="#dbeafe" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#dbeafe" stop-opacity="0"/>
+      </radialGradient>
+      <!-- Ground -->
+      <linearGradient id="gnd" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%"   stop-color="#1c0e00"/>
+        <stop offset="100%" stop-color="#0a0600"/>
+      </linearGradient>
+      <!-- Lion body -->
+      <linearGradient id="lb" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%"   stop-color="#e08800"/>
+        <stop offset="100%" stop-color="#954000"/>
+      </linearGradient>
+      <!-- Lion mane -->
+      <radialGradient id="lm" cx="50%" cy="45%" r="52%">
+        <stop offset="0%"   stop-color="#7c3a0a"/>
+        <stop offset="60%"  stop-color="#4a1e00"/>
+        <stop offset="100%" stop-color="#1c0800"/>
+      </radialGradient>
+      <!-- Eye glow -->
+      <radialGradient id="eye" cx="50%" cy="50%" r="50%">
+        <stop offset="0%"   stop-color="#fff176"/>
+        <stop offset="45%"  stop-color="#fbbf24"/>
+        <stop offset="100%" stop-color="#d97706"/>
+      </radialGradient>
+      <!-- Soft blur filter -->
+      <filter id="blur4"><feGaussianBlur stdDeviation="4"/></filter>
+      <filter id="blur8"><feGaussianBlur stdDeviation="8"/></filter>
+      <filter id="blur2"><feGaussianBlur stdDeviation="2"/></filter>
+      <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="5" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    <!-- SKY -->
+    <rect width="1400" height="900" fill="url(#sky)"/>
+    <rect width="1400" height="900" fill="url(#hglow)"/>
+
+    <!-- STARS -->
+    <g fill="white">
+      <circle cx="60"   cy="55"  r="1.4" opacity="0.85"/>
+      <circle cx="130"  cy="30"  r="0.9" opacity="0.7"/>
+      <circle cx="210"  cy="75"  r="1.6" opacity="0.9"/>
+      <circle cx="290"  cy="42"  r="1"   opacity="0.65"/>
+      <circle cx="380"  cy="90"  r="1.8" opacity="0.5"/>
+      <circle cx="470"  cy="28"  r="1.1" opacity="0.8"/>
+      <circle cx="170"  cy="130" r="1"   opacity="0.55"/>
+      <circle cx="320"  cy="155" r="1.3" opacity="0.45"/>
+      <circle cx="520"  cy="60"  r="1.5" opacity="0.75"/>
+      <circle cx="630"  cy="38"  r="0.9" opacity="0.7"/>
+      <circle cx="720"  cy="95"  r="1.7" opacity="0.5"/>
+      <circle cx="800"  cy="48"  r="1.1" opacity="0.8"/>
+      <circle cx="870"  cy="82"  r="1.9" opacity="0.6"/>
+      <circle cx="940"  cy="25"  r="1"   opacity="0.75"/>
+      <circle cx="1020" cy="65"  r="1.5" opacity="0.65"/>
+      <circle cx="1100" cy="45"  r="1.2" opacity="0.85"/>
+      <circle cx="1175" cy="100" r="1.8" opacity="0.5"/>
+      <circle cx="1260" cy="35"  r="1"   opacity="0.7"/>
+      <circle cx="1330" cy="78"  r="1.4" opacity="0.8"/>
+      <circle cx="1370" cy="42"  r="1"   opacity="0.6"/>
+      <circle cx="75"   cy="160" r="1.1" opacity="0.4"/>
+      <circle cx="440"  cy="140" r="1.3" opacity="0.5"/>
+      <circle cx="680"  cy="155" r="0.9" opacity="0.45"/>
+      <circle cx="1050" cy="130" r="1.2" opacity="0.5"/>
+      <circle cx="1280" cy="145" r="1.4" opacity="0.4"/>
+    </g>
+
+    <!-- MOON — upper right -->
+    <!-- Halo -->
+    <circle cx="1180" cy="130" r="90" fill="url(#moonHalo)" filter="url(#blur8)"/>
+    <!-- Moon body -->
+    <circle cx="1180" cy="130" r="42" fill="#fef9e7" opacity="0.96"/>
+    <!-- Shadow for crescent feel -->
+    <circle cx="1196" cy="120" r="36" fill="#082060" opacity="0.22"/>
+    <!-- Craters -->
+    <circle cx="1162" cy="148" r="5.5" fill="#e5d8b0" opacity="0.45"/>
+    <circle cx="1192" cy="118" r="3.5" fill="#e5d8b0" opacity="0.35"/>
+    <circle cx="1168" cy="118" r="4"   fill="#e5d8b0" opacity="0.3"/>
+    <circle cx="1185" cy="145" r="2.5" fill="#e5d8b0" opacity="0.3"/>
+
+    <!-- DISTANT MOUNTAINS / HILLS -->
+    <path d="M0 650 Q180 555 380 600 Q580 545 780 590 Q980 535 1180 575 Q1300 555 1400 565
+             L1400 700 L0 700 Z" fill="#08142a" opacity="0.75"/>
+    <path d="M0 670 Q120 640 250 655 Q420 630 600 648 Q780 625 960 645 Q1140 622 1300 640 L1400 645
+             L1400 705 L0 705 Z" fill="#060f20" opacity="0.85"/>
+
+    <!-- GROUND -->
+    <rect x="0" y="695" width="1400" height="205" fill="url(#gnd)"/>
+
+    <!-- Grass fringe at horizon -->
+    <path d="M0 697 Q4 685 8 697 Q12 682 16 697 Q20 686 24 697 Q28 683 32 697
+             Q36 685 40 697 Q44 682 48 697 Q52 686 56 697 Q60 683 64 697
+             Q68 685 72 697 Q76 682 80 697 Q84 686 88 697 Q92 683 96 697
+             Q100 685 104 697 Q108 682 112 697 Q116 686 120 697 Q124 683 128 697
+             Q132 685 136 697 Q140 682 144 697 Q148 686 152 697 Q156 683 160 697
+             Q164 685 168 697 Q172 682 176 697 Q180 686 184 697 Q188 683 192 697
+             Q196 685 200 697 Q204 682 208 697 Q212 686 216 697 Q220 683 224 697
+             Q228 685 232 697 Q236 682 240 697 Q244 686 248 697 Q252 683 256 697"
+          stroke="#1a0e00" stroke-width="1.5" fill="none" opacity="0.55"/>
+    <path d="M900 697 Q904 685 908 697 Q912 682 916 697 Q920 686 924 697 Q928 683 932 697
+             Q936 685 940 697 Q944 682 948 697 Q952 686 956 697 Q960 683 964 697
+             Q968 685 972 697 Q976 682 980 697 Q984 686 988 697 Q992 683 996 697
+             Q1000 685 1004 697 Q1008 682 1012 697 Q1016 686 1020 697 Q1024 683 1028 697
+             Q1032 685 1036 697 Q1040 682 1044 697 Q1048 686 1052 697 Q1056 683 1060 697
+             Q1064 685 1068 697 Q1072 682 1076 697 Q1080 686 1084 697 Q1088 683 1092 697
+             Q1096 685 1100 697 Q1104 682 1108 697 Q1112 686 1116 697 Q1120 683 1124 697
+             Q1128 685 1132 697 Q1136 682 1140 697 Q1144 686 1148 697 Q1152 683 1156 697
+             Q1160 685 1164 697 Q1168 682 1172 697 Q1176 686 1180 697 Q1184 683 1188 697
+             Q1192 685 1196 697 Q1200 682 1204 697 Q1208 686 1212 697 Q1216 683 1220 697"
+          stroke="#1a0e00" stroke-width="1.5" fill="none" opacity="0.55"/>
+
+    <!-- ===== ACACIA TREE — LEFT ===== -->
+    <g>
+      <!-- trunk -->
+      <rect x="120" y="560" width="18" height="145" rx="5" fill="#180900"/>
+      <!-- branch L -->
+      <line x1="129" y1="610" x2="82"  y2="572" stroke="#180900" stroke-width="9"  stroke-linecap="round"/>
+      <!-- branch R -->
+      <line x1="131" y1="598" x2="178" y2="562" stroke="#180900" stroke-width="8"  stroke-linecap="round"/>
+      <!-- branch inner L -->
+      <line x1="128" y1="580" x2="95"  y2="548" stroke="#180900" stroke-width="7"  stroke-linecap="round"/>
+      <!-- branch inner R -->
+      <line x1="130" y1="572" x2="165" y2="540" stroke="#180900" stroke-width="7"  stroke-linecap="round"/>
+      <!-- flat canopy layers -->
+      <ellipse cx="130" cy="540" rx="88"  ry="22"  fill="#0b1a09"/>
+      <ellipse cx="107" cy="532" rx="52"  ry="15"  fill="#0e2010"/>
+      <ellipse cx="156" cy="532" rx="46"  ry="14"  fill="#0b1a09"/>
+      <ellipse cx="130" cy="528" rx="76"  ry="17"  fill="#0d1e0b" opacity="0.9"/>
+      <!-- subtle highlight on canopy -->
+      <ellipse cx="120" cy="524" rx="40"  ry="8"   fill="#122a0e" opacity="0.5"/>
+    </g>
+
+    <!-- ===== ACACIA TREE — FAR RIGHT (smaller/distant) ===== -->
+    <g>
+      <rect x="1255" y="610" width="13" height="95"  rx="4" fill="#180900"/>
+      <line x1="1261" y1="650" x2="1225" y2="624" stroke="#180900" stroke-width="7" stroke-linecap="round"/>
+      <line x1="1263" y1="640" x2="1298" y2="616" stroke="#180900" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="1261" cy="618" rx="62"  ry="16"  fill="#0b1a09"/>
+      <ellipse cx="1238" cy="611" rx="38"  ry="11"  fill="#0e2010"/>
+      <ellipse cx="1286" cy="611" rx="33"  ry="10"  fill="#0b1a09"/>
+      <ellipse cx="1261" cy="608" rx="54"  ry="13"  fill="#0d1e0b" opacity="0.85"/>
+    </g>
+
+    <!-- ===== SMALL DISTANT ACACIA — mid-left ===== -->
+    <g opacity="0.65">
+      <rect x="300" y="640" width="8"  height="62"  rx="3" fill="#120800"/>
+      <ellipse cx="300" cy="636" rx="38" ry="11"  fill="#09130a"/>
+    </g>
+
+    <!-- ===== SMALL DISTANT ACACIA — mid-right ===== -->
+    <g opacity="0.55">
+      <rect x="1090" y="648" width="7" height="52"  rx="3" fill="#120800"/>
+      <ellipse cx="1090" cy="645" rx="32" ry="9"   fill="#09130a"/>
+    </g>
+
+    <!-- ========================================================== -->
+    <!-- =====================  L I O N  ========================== -->
+    <!-- ========================================================== -->
+    <!-- Sitting, facing slightly left, golden, center-right        -->
+
+    <!-- Shadow on ground -->
+    <ellipse cx="820" cy="785" rx="230" ry="22" fill="#000" opacity="0.35"/>
+
+    <!-- TAIL -->
+    <path d="M960 750 Q1010 710 1020 660 Q1030 605 1005 580 Q992 568 984 580 Q998 598 994 635 Q978 672 958 710 Q945 736 940 758"
+          stroke="#b05800" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <!-- Tail tuft -->
+    <ellipse cx="1002" cy="577" rx="19" ry="25" fill="#7c3000" transform="rotate(-18 1002 577)"/>
+    <ellipse cx="1005" cy="576" rx="12" ry="17" fill="#a04500" transform="rotate(-18 1005 576)"/>
+    <ellipse cx="1006" cy="574" rx="7"  ry="10" fill="#c05a00" transform="rotate(-18 1006 574)"/>
+
+    <!-- BODY -->
+    <ellipse cx="830" cy="670" rx="178" ry="118" fill="url(#lb)"/>
+    <!-- Body shading bottom -->
+    <ellipse cx="832" cy="712" rx="162" ry="62" fill="#7a3200" opacity="0.55"/>
+    <!-- Body highlight top -->
+    <ellipse cx="815" cy="632" rx="110" ry="65" fill="#e89800" opacity="0.35"/>
+
+    <!-- HINDQUARTERS (raised behind) -->
+    <ellipse cx="942" cy="648" rx="95" ry="112" fill="#b05200"/>
+    <ellipse cx="942" cy="692" rx="78" ry="68" fill="#8a3e00" opacity="0.65"/>
+
+    <!-- BACK LEG RIGHT -->
+    <path d="M975 748 Q992 772 996 800 Q1000 818 982 822 Q964 826 958 808 Q952 784 956 760 Z"
+          fill="#b05200"/>
+    <ellipse cx="978" cy="823" rx="21" ry="9" fill="#7a3200"/>
+
+    <!-- BACK LEG LEFT -->
+    <path d="M905 752 Q916 776 920 804 Q924 822 907 826 Q889 830 884 812 Q880 790 886 764 Z"
+          fill="#9a4800"/>
+    <ellipse cx="902" cy="826" rx="18" ry="8" fill="#7a3200" opacity="0.85"/>
+
+    <!-- FRONT RIGHT LEG -->
+    <path d="M738 700 Q730 730 726 768 Q722 792 738 796 Q754 800 760 778 Q766 746 764 716 Q753 703 738 700 Z"
+          fill="#e08800"/>
+    <ellipse cx="743" cy="797" rx="20" ry="9" fill="#b05200"/>
+    <!-- claws -->
+    <path d="M731 797 Q733 808 737 797" stroke="#8a3a00" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M738 799 Q740 810 744 799" stroke="#8a3a00" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M746 798 Q748 809 752 798" stroke="#8a3a00" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+    <!-- FRONT LEFT LEG -->
+    <path d="M790 706 Q784 736 781 770 Q778 794 794 797 Q810 800 814 778 Q818 748 815 718 Q804 708 790 706 Z"
+          fill="#d08000"/>
+    <ellipse cx="796" cy="797" rx="19" ry="9" fill="#b05200" opacity="0.9"/>
+
+    <!-- CHEST / NECK AREA -->
+    <ellipse cx="722" cy="620" rx="88"  ry="108" fill="#e08800"/>
+    <ellipse cx="718" cy="615" rx="72"  ry="90"  fill="#e89400" opacity="0.5"/>
+
+    <!-- ===== MANE ===== -->
+    <!-- Outermost dark halo -->
+    <ellipse cx="672" cy="510" rx="148" ry="152" fill="#1e0800" opacity="0.92"/>
+    <!-- Mane spikes radiating outward -->
+    <!-- Top spikes -->
+    <path d="M625 375 Q608 348 588 335 Q606 358 602 388 Z" fill="#2a1000"/>
+    <path d="M655 365 Q645 334 645 310 Q660 334 660 365 Z" fill="#1c0a00"/>
+    <path d="M686 362 Q682 328 688 305 Q698 330 695 362 Z" fill="#2a1000"/>
+    <path d="M716 370 Q720 338 730 318 Q730 344 722 372 Z" fill="#1c0a00"/>
+    <path d="M742 385 Q754 358 770 344 Q762 370 748 388 Z" fill="#2a1000"/>
+    <!-- Right side spikes -->
+    <path d="M762 415 Q780 392 800 390 Q784 410 768 422 Z" fill="#1c0a00"/>
+    <path d="M770 448 Q792 436 810 438 Q790 455 772 458 Z" fill="#2a1000"/>
+    <path d="M765 484 Q788 478 802 484 Q782 496 766 496 Z" fill="#1c0a00"/>
+    <path d="M748 518 Q770 520 780 530 Q758 530 744 522 Z" fill="#2a1000"/>
+    <!-- Left side spikes -->
+    <path d="M572 398 Q550 388 537 394 Q550 408 562 420 Z" fill="#2a1000"/>
+    <path d="M562 435 Q536 428 522 440 Q538 452 556 456 Z" fill="#1c0a00"/>
+    <path d="M565 472 Q538 472 525 484 Q540 492 560 492 Z" fill="#2a1000"/>
+    <path d="M578 506 Q555 514 548 528 Q565 530 584 526 Z" fill="#1c0a00"/>
+    <!-- Bottom spikes -->
+    <path d="M618 536 Q612 558 608 575 Q622 560 632 542 Z" fill="#2a1000"/>
+    <path d="M660 545 Q658 568 662 582 Q672 566 672 545 Z" fill="#1c0a00"/>
+    <path d="M700 540 Q706 562 706 578 Q714 562 710 542 Z" fill="#2a1000"/>
+
+    <!-- Mane main mass layers -->
+    <ellipse cx="674" cy="512" rx="135" ry="140" fill="#3a1800" opacity="0.92"/>
+    <ellipse cx="676" cy="514" rx="120" ry="125" fill="#4e2200" opacity="0.88"/>
+    <ellipse cx="678" cy="518" rx="104" ry="110" fill="#6a2e00" opacity="0.82"/>
+    <ellipse cx="680" cy="522" rx="88"  ry="94"  fill="#8a3a00" opacity="0.72"/>
+    <!-- Inner warm mane highlight -->
+    <ellipse cx="682" cy="528" rx="70"  ry="76"  fill="#a84800" opacity="0.55"/>
+
+    <!-- ===== HEAD ===== -->
+    <ellipse cx="680" cy="500" rx="84"  ry="80"  fill="#e08800"/>
+    <!-- Head shading -->
+    <ellipse cx="680" cy="524" rx="72"  ry="50"  fill="#a05000" opacity="0.45"/>
+    <!-- Head top highlight -->
+    <ellipse cx="672" cy="475" rx="55"  ry="38"  fill="#f0a020" opacity="0.38"/>
+
+    <!-- Forehead marking -->
+    <path d="M667 462 Q680 452 693 462 Q687 474 680 477 Q673 474 667 462 Z"
+          fill="#a05000" opacity="0.4"/>
+
+    <!-- EARS -->
+    <path d="M598 455 Q580 428 596 412 Q614 428 614 452 Z" fill="#d08000"/>
+    <path d="M601 452 Q585 432 598 420 Q612 433 611 450 Z" fill="#180900"/>
+    <path d="M762 448 Q774 420 792 422 Q792 440 774 458 Z" fill="#d08000"/>
+    <path d="M763 447 Q773 424 788 426 Q787 442 772 456 Z" fill="#180900"/>
+
+    <!-- EYE SOCKETS -->
+    <ellipse cx="643" cy="492" rx="21" ry="16" fill="#180900"/>
+    <ellipse cx="718" cy="492" rx="21" ry="16" fill="#180900"/>
+
+    <!-- EYES — golden, glowing -->
+    <ellipse cx="643" cy="492" rx="15" ry="12" fill="url(#eye)" filter="url(#glow)"/>
+    <ellipse cx="718" cy="492" rx="15" ry="12" fill="url(#eye)" filter="url(#glow)"/>
+    <!-- Pupils (vertical slit) -->
+    <ellipse cx="644" cy="492" rx="5.5" ry="11" fill="#050200"/>
+    <ellipse cx="719" cy="492" rx="5.5" ry="11" fill="#050200"/>
+    <!-- Eye shine -->
+    <circle  cx="640" cy="487" r="3.5" fill="white" opacity="0.75"/>
+    <circle  cx="715" cy="487" r="3.5" fill="white" opacity="0.75"/>
+    <!-- Subtle eye glow bloom -->
+    <ellipse cx="643" cy="492" rx="18" ry="14" fill="#fbbf24" opacity="0.12" filter="url(#blur4)"/>
+    <ellipse cx="718" cy="492" rx="18" ry="14" fill="#fbbf24" opacity="0.12" filter="url(#blur4)"/>
+
+    <!-- NOSE -->
+    <path d="M672 528 Q680 518 688 528 Q683 540 680 544 Q677 540 672 528 Z" fill="#7c2d12"/>
+    <path d="M674 528 Q680 520 686 528 Q682 537 680 540 Q678 537 674 528 Z" fill="#9a3412"/>
+    <ellipse cx="676" cy="530" rx="4"   ry="3"   fill="#5a1a08"/>
+    <ellipse cx="684" cy="530" rx="4"   ry="3"   fill="#5a1a08"/>
+
+    <!-- MOUTH -->
+    <path d="M680 543 Q670 553 661 550" stroke="#7c2d12" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    <path d="M680 543 Q690 553 699 550" stroke="#7c2d12" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+
+    <!-- WHISKER DOTS -->
+    <circle cx="653" cy="536" r="2.3" fill="#a04800" opacity="0.6"/>
+    <circle cx="646" cy="542" r="2.3" fill="#a04800" opacity="0.5"/>
+    <circle cx="639" cy="540" r="1.8" fill="#a04800" opacity="0.4"/>
+    <circle cx="707" cy="536" r="2.3" fill="#a04800" opacity="0.6"/>
+    <circle cx="714" cy="542" r="2.3" fill="#a04800" opacity="0.5"/>
+    <circle cx="721" cy="540" r="1.8" fill="#a04800" opacity="0.4"/>
+
+    <!-- CHIN FUR -->
+    <path d="M663 552 Q680 568 697 552 Q686 572 680 575 Q674 572 663 552 Z"
+          fill="#c87800" opacity="0.55"/>
+
+    <!-- FUR TEXTURE LINES on body -->
+    <path d="M760 600 Q776 590 780 606" stroke="#d08800" stroke-width="2.2" fill="none" opacity="0.38"/>
+    <path d="M840 578 Q856 568 862 582" stroke="#d08800" stroke-width="2"   fill="none" opacity="0.3"/>
+    <path d="M880 610 Q892 602 896 616" stroke="#d08800" stroke-width="2"   fill="none" opacity="0.32"/>
+    <path d="M800 635 Q812 628 815 642" stroke="#d08800" stroke-width="2"   fill="none" opacity="0.28"/>
+
+    <!-- ===== END LION ===== -->
+
+    <!-- Subtle blue atmospheric overlay to unify colors -->
+    <rect width="1400" height="900" fill="#020d2a" opacity="0.18"/>
+  </svg>
+
+  <!-- ==================== CARD ==================== -->
+  <div class="card">
+    <div class="avatar">ДГ</div>
+
+    <h1 class="name">Дмитрий Гиреев</h1>
+    <div class="role">Директор</div>
+    <div class="company">ООО «ДжиДжи Транс»</div>
+
+    <div class="divider"></div>
+
+    <div class="socials">
+
+      <!-- Telegram -->
+      <a href="https://t.me/DmitryGireev" target="_blank" rel="noopener" class="social-link telegram">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M11.944 0A12 12 0 1 0 24 12 12 12 0 0 0 11.944 0zm6.012 8.41-1.978 9.327c-.146.659-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.19 13.847l-2.968-.924c-.645-.204-.658-.645.136-.953l11.57-4.46c.537-.194 1.006.131.833.9z"/>
+        </svg>
+        <span class="tooltip">@DmitryGireev</span>
+      </a>
+
+      <!-- WhatsApp -->
+      <a href="https://wa.me/" target="_blank" rel="noopener" class="social-link whatsapp">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+          <path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.553 4.12 1.523 5.847L0 24l6.32-1.497A11.944 11.944 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 0 1-5.01-1.376l-.36-.214-3.728.883.936-3.619-.234-.372A9.79 9.79 0 0 1 2.182 12C2.182 6.584 6.584 2.182 12 2.182c5.414 0 9.818 4.402 9.818 9.818 0 5.414-4.404 9.818-9.818 9.818z"/>
+        </svg>
+        <span class="tooltip">WhatsApp</span>
+      </a>
+
+      <!-- Instagram -->
+      <a href="#" target="_blank" rel="noopener" class="social-link instagram">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/>
+        </svg>
+        <span class="tooltip">Instagram</span>
+      </a>
+
+      <!-- VK -->
+      <a href="#" target="_blank" rel="noopener" class="social-link vk">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M15.684 0H8.316C1.592 0 0 1.592 0 8.316v7.368C0 22.408 1.592 24 8.316 24h7.368C22.408 24 24 22.408 24 15.684V8.316C24 1.592 22.408 0 15.684 0zm3.692 17.123h-1.744c-.66 0-.864-.525-2.05-1.727-1.033-1-1.49-1.135-1.744-1.135-.356 0-.458.102-.458.593v1.575c0 .424-.135.678-1.253.678-1.846 0-3.896-1.118-5.335-3.202C4.624 10.857 4.03 8.57 4.03 8.096c0-.254.102-.491.593-.491h1.744c.44 0 .61.203.78.677.864 2.49 2.303 4.675 2.896 4.675.22 0 .322-.102.322-.66V9.721c-.068-1.186-.695-1.287-.695-1.71 0-.203.17-.407.44-.407h2.744c.373 0 .508.203.508.643v3.473c0 .372.17.508.271.508.22 0 .407-.136.813-.542 1.253-1.406 2.151-3.574 2.151-3.574.119-.254.322-.491.762-.491h1.744c.525 0 .644.27.525.643-.22 1.017-2.354 4.031-2.354 4.031-.186.305-.254.44 0 .78.186.254.796.779 1.203 1.253.745.847 1.32 1.558 1.473 2.05.17.49-.085.745-.576.745z"/>
+        </svg>
+        <span class="tooltip">ВКонтакте</span>
+      </a>
+
+    </div>
+
+    <a href="https://t.me/DmitryGireev" target="_blank" rel="noopener" class="btn" id="ctaBtn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+      </svg>
+      <span>Написать мне</span>
+    </a>
+
+    <div class="tag">© 2026 Дмитрий Гиреев</div>
+  </div>
+
+  <script>
+    document.getElementById('ctaBtn').addEventListener('click', function(e) {
+      const btn = this;
+      const rect = btn.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      const size = Math.max(rect.width, rect.height);
+      ripple.classList.add('ripple');
+      ripple.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;`;
+      btn.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+    });
+  </script>
+
+</body>
+</html>
